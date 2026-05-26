@@ -1,0 +1,17 @@
+# Build output
+Debug/
+Release/
+*.o
+*.d
+*.elf
+*.bin
+*.hex
+*.map
+*.list
+
+# IDE files
+.idea/
+*.launch
+
+# Eclipse/STM32CubeIDE
+.metadata/

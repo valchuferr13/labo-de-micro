@@ -1,0 +1,53 @@
+@startuml sequence_diagram_5_19
+
+title Sistema de Adquisicion Analogica - STM32F103
+
+participant "TIM3" as TIM3
+participant "ADC_CH1" as ADC1
+participant "ADC_CH2" as ADC2
+participant "Acumulator" as ACUM
+participant "Averager" as AVG
+participant "BMP280" as BMP
+participant "FSM\nSistema" as FSM
+participant "LED\nHandler" as LED
+participant "RX UART" as RX
+participant "Send Data\n(TX UART)" as TX
+
+== INIT ==
+
+FSM -> TX : "GPIO Iniciado \n"
+FSM -> LED : SetPattern(CONTINUOUS)\n100ms ON / 300ms OFF
+
+== MODO CONTINUO (superframe 200 ms) ==
+
+TIM3 -> ADC1 : TRGO @ t=0 ms
+ADC1 -> ACUM : dato s1, canal 1
+
+TIM3 -> ADC2 : TRGO @ t=t_conversion
+ADC2 -> ACUM : dato s2, canal 2
+
+note over ACUM : repite x4 muestras\n(cada 50 ms)
+
+ACUM -> AVG : lista canal 1\nlista canal 2
+AVG -> FSM : promedio CH1\npromedio CH2
+
+BMP -> FSM : altitud compensada\n(cada 200 ms)
+
+FSM -> TX : envia: $ | CH1 | CH2 | ALT | \\r\\n
+
+== RECEPCION DE COMANDO ==
+
+RX -> FSM : '$D\\r\\n' -> modo demanda
+FSM -> LED : SetPattern(DEMAND)\n500ms ON / 400ms OFF
+
+== MODO DEMANDA ==
+
+note over FSM : ADC y BMP280 siguen\nadquiriendo datos
+
+RX -> FSM : '$P\\r\\n' -> solicitud
+FSM -> TX : envia: $ | CH1 | CH2 | ALT | \\r\\n
+
+RX -> FSM : '$C\\r\\n' -> modo continuo
+FSM -> LED : SetPattern(CONTINUOUS)\n100ms ON / 300ms OFF
+
+@enduml
