@@ -46,7 +46,7 @@ static void MX_I2C1_Init(void)
     if (HAL_I2C_Init(&hi2c1) != HAL_OK) Error_Handler();
 }
 
-static int32_t compensate_temperature(int32_t adc_T)
+static int32_t fine_temperature(int32_t adc_T)
 {
     int32_t var1, var2;
     var1 = ((((adc_T >> 3) - ((int32_t)calib.dig_T1 << 1)))
@@ -142,7 +142,7 @@ Flag_Typedef BMP280_ReadData(int16_t *altitude_cm)
     int32_t adc_P = ((int32_t)raw[0] << 12) | ((int32_t)raw[1] << 4) | (raw[2] >> 4);
     int32_t adc_T = ((int32_t)raw[3] << 12) | ((int32_t)raw[4] << 4) | (raw[5] >> 4);
 
-    compensate_temperature(adc_T);   /* actualiza t_fine, necesario para presion */
+    fine_temperature(adc_T);   /* actualiza t_fine, necesario para presion */
 
     uint32_t p_q248    = compensate_pressure(adc_P);
     float    pres_Pa   = (float)(p_q248 >> 8) + ((float)(p_q248 & 0xFF) / 256.0f);
