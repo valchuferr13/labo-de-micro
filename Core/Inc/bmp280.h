@@ -5,7 +5,7 @@
 #include "common_def.h"
 
 #define BMP280_I2C_ADDR   (0x76 << 1)  /* SDO = GND -> addr 0x76 */
-#define BMP280_CHIP_ID    0x60
+#define BMP280_CHIP_ID    0x58
 
 extern I2C_HandleTypeDef hi2c1;
 
