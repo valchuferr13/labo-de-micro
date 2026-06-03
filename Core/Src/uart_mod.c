@@ -37,7 +37,9 @@ static void feed_parser(uint8_t byte)
 {
     switch (parser_state) {
         case P_IDLE:
-            if (byte == '$') parser_state = P_WAIT_MODE;
+            if (byte == '$') {
+            	parser_state = P_WAIT_MODE;
+            }
             break;
         case P_WAIT_MODE:
             if (byte == 'C' || byte == 'D' || byte == 'P') {
