@@ -3,6 +3,7 @@
 #include "adc_mod.h"      /* hdma_adc1 */
 #include "uart_mod.h"     /* huart1 */
 #include "led_handler.h"  /* tick_led */
+#include "bmp280.h"       /* hi2c1 */
 
 void NMI_Handler(void)          { while (1); }
 void HardFault_Handler(void)    { while (1); }
@@ -27,4 +28,14 @@ void DMA1_Channel1_IRQHandler(void)
 void USART1_IRQHandler(void)
 {
     HAL_UART_IRQHandler(&huart1);
+}
+
+void I2C1_EV_IRQHandler(void)
+{
+    HAL_I2C_EV_IRQHandler(&hi2c1);
+}
+
+void I2C1_ER_IRQHandler(void)
+{
+    HAL_I2C_ER_IRQHandler(&hi2c1);
 }

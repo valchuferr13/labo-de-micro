@@ -61,13 +61,8 @@ int main(void)
         if (adc_data_ready == TRUE) {
             adc_data_ready = FALSE;
 
-            /* Leer BMP280 de la conversion anterior (lista desde ~40ms) */
-            if (BMP280_IsReady() == TRUE) {
-                BMP280_ReadData(&altitude_cm);
-            }
-
-            /* Disparar siguiente medicion de BMP280 */
-            BMP280_StartMeasurement();
+            /* Iniciar lectura IT: status -> datos (encadenado en callback) */
+            BMP280_TriggerRead();
 
             /* Envio automatico en modo continuo */
             if (sys_mode == SYS_CONTINUOUS) {
@@ -75,6 +70,13 @@ int main(void)
                 Protocol_BuildTxFrame(frame, avg_ch0, avg_ch1, altitude_cm);
                 UART_LoadTxFrame(frame, 9);
             }
+        }
+
+        /* Lectura IT del BMP280 completa: calcular altitud y disparar proxima medicion */
+        if (bmp280_data_ready == TRUE) {
+            bmp280_data_ready = FALSE;
+            BMP280_GetData(&altitude_cm);
+            BMP280_StartMeasurement();
         }
 
         /* Envio bajo demanda (comando '$P\r\n') */
